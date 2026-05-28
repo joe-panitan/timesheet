@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronos - Premium Timesheet Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i data-lucide="clock-3"></i>
+                <span>Chronos</span>
+            </div>
+            
+            <nav style="margin-top: 1rem;">
+                <ul class="nav-links">
+                    <li class="nav-item active" data-view="dashboard">
+                        <a href="#dashboard">
+                            <i data-lucide="layout-dashboard"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-view="projects">
+                        <a href="#projects">
+                            <i data-lucide="folder-kanban"></i>
+                            <span>Projects</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <!-- Theme Toggle Button -->
+                <div class="theme-toggle-container" style="width: 100%; margin-bottom: 0.5rem;">
+                    <button class="btn btn-secondary" id="theme-toggle-btn" style="width: 100%; justify-content: flex-start; padding: 0.6rem 1rem;">
+                        <i data-lucide="moon" id="theme-icon"></i>
+                        <span id="theme-text">Dark Mode</span>
+                    </button>
+                </div>
+                <div>Chronos Tracker</div>
+                <div>v1.1.0 • No Payroll</div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Content Header -->
+            <header class="content-header">
+                <div class="header-title">
+                    <h1 id="view-title">Dashboard</h1>
+                    <p id="view-subtitle">Track your project hours instantly. All entries saved in local browser storage.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="export-csv-btn">
+                        <i data-lucide="download"></i>
+                        <span>Export CSV</span>
+                    </button>
+                    <button class="btn btn-danger" id="clear-data-btn">
+                        <i data-lucide="trash-2"></i>
+                        <span>Reset All</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- VIEW: Dashboard (Log hours, stats, chart, table combined) -->
+            <section id="dashboard-view" class="view-pane active">
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="glass-card stat-card">
+                        <div class="stat-info">
+                            <h3>Weekly Work Progress</h3>
+                            <div class="stat-value" id="stat-weekly-hours">0h 0m</div>
+                            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Target: 40h</div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" id="weekly-progress-fill"></div>
+                            </div>
+                        </div>
+                        <div class="stat-icon">
+                            <i data-lucide="calendar-check-2"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card stat-card">
+                        <div class="stat-info">
+                            <h3>Logged Today</h3>
+                            <div class="stat-value" id="stat-today-hours">0h 0m</div>
+                            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;" id="stat-today-date">-</p>
+                        </div>
+                        <div class="stat-icon">
+                            <i data-lucide="hourglass"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card stat-card">
+                        <div class="stat-info">
+                            <h3>Active Projects</h3>
+                            <div class="stat-value" id="stat-active-projects">0</div>
+                            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Total tracked workspaces</p>
+                        </div>
+                        <div class="stat-icon">
+                            <i data-lucide="folder"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two-Column Grid for Input Forms and Analytics -->
+                <div class="dashboard-grid">
+                    <!-- Column 1: Log Time Form -->
+                    <div class="glass-card">
+                        <h2 class="form-title">
+                            <i data-lucide="plus-circle" style="color: var(--primary);"></i>
+                            Log Hours
+                        </h2>
+                        
+                        <form id="log-time-form">
+                            <div class="form-group">
+                                <label for="entry-project">Project</label>
+                                <select id="entry-project" class="form-control" required>
+                                    <option value="" disabled selected>Select a project</option>
+                                    <!-- Dynamic project options -->
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="entry-category">Category / Task</label>
+                                <select id="entry-category" class="form-control" required>
+                                    <option value="Development">Development</option>
+                                    <option value="Meeting">Meeting</option>
+                                    <option value="Design">Design</option>
+                                    <option value="Research">Research</option>
+                                    <option value="Testing">Testing</option>
+                                    <option value="Admin">Admin / Support</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group" style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 1rem;">
+                                <div>
+                                    <label for="entry-date">Date</label>
+                                    <input type="date" id="entry-date" class="form-control" required>
+                                </div>
+                                <div>
+                                    <label for="entry-hours">Hours (H.MM format supported)</label>
+                                    <input type="number" id="entry-hours" class="form-control" min="0.05" max="24" step="0.01" placeholder="e.g. 1.30 or 0.45" required>
+                                    <div id="entry-hours-preview" class="form-helper" style="font-size: 0.8rem; color: var(--primary); margin-top: 6px; font-weight: 600; min-height: 18px;"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="entry-desc">Description</label>
+                                <textarea id="entry-desc" class="form-control" placeholder="What did you work on?" required></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                <i data-lucide="check"></i>
+                                Save Entry
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Column 2: Chart Breakdown & Recent Logs -->
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <!-- SVG Chart Card -->
+                        <div class="glass-card">
+                            <h2 class="form-title">
+                                <i data-lucide="pie-chart" style="color: var(--secondary);"></i>
+                                Time Breakdown
+                            </h2>
+                            <div class="chart-container">
+                                <svg class="donut-chart" width="180" height="180" viewBox="0 0 42 42">
+                                    <circle class="donut-hole" cx="21" cy="21" r="15.91549430918954" fill="transparent"></circle>
+                                    <circle class="donut-ring" cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="var(--chart-ring-bg)" stroke-width="4"></circle>
+                                    <g id="donut-segments"></g>
+                                </svg>
+                                <div class="chart-center-text">
+                                    <span class="chart-center-value" id="chart-total-hours">0h</span>
+                                    <span class="chart-center-label">Logged</span>
+                                </div>
+                            </div>
+                            <div class="chart-legend" id="chart-legend-container">
+                                <!-- Dynamic legend items -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Part: Timesheet Explorer -->
+                <div class="timesheet-section" id="timesheet-section" style="margin-top: 2rem;">
+                    <div class="glass-card">
+                        <div class="section-header">
+                            <h2 class="form-title" style="margin-bottom: 0;">
+                                <i data-lucide="list-todo" style="color: var(--primary);"></i>
+                                Time Entries
+                            </h2>
+                            <div style="font-size: 1.1rem; font-weight: 600;">
+                                Total: <span id="filtered-hours-sum" style="color: var(--primary);">0.0</span> hours
+                            </div>
+                        </div>
+
+                        <!-- Filter Options -->
+                        <div class="filter-bar">
+                            <div class="filter-item">
+                                <select id="filter-project" class="form-control">
+                                    <option value="all">All Projects</option>
+                                    <!-- Dynamic projects -->
+                                </select>
+                            </div>
+                            <div class="filter-item">
+                                <select id="filter-category" class="form-control">
+                                    <option value="all">All Categories</option>
+                                    <option value="Development">Development</option>
+                                    <option value="Meeting">Meeting</option>
+                                    <option value="Design">Design</option>
+                                    <option value="Research">Research</option>
+                                    <option value="Testing">Testing</option>
+                                    <option value="Admin">Admin</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="filter-item" style="flex-grow: 1;">
+                                <input type="text" id="filter-search" class="form-control" placeholder="Search description...">
+                            </div>
+                        </div>
+
+                        <!-- Entries Table -->
+                        <div class="entries-table-container">
+                            <table class="entries-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Project</th>
+                                        <th>Category</th>
+                                        <th>Description</th>
+                                        <th>Duration</th>
+                                        <th style="width: 100px; text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="entries-table-body">
+                                    <!-- Dynamic entries row -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Projects (Manage Program / Projects separate tab) -->
+            <section id="projects-view" class="view-pane">
+                <div class="dashboard-grid">
+                    <!-- Column 1: Add Project -->
+                    <div class="glass-card">
+                        <h2 class="form-title">
+                            <i data-lucide="folder-plus" style="color: var(--secondary);"></i>
+                            Create Project
+                        </h2>
+                        <form id="add-project-form">
+                            <div class="form-group">
+                                <label for="project-name">Project Name</label>
+                                <input type="text" id="project-name" class="form-control" placeholder="e.g. Website Redesign" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Project Accent Color</label>
+                                <div class="color-picker-container" id="project-color-picker">
+                                    <div class="color-option active" style="background-color: #6366f1;" data-color="#6366f1"></div>
+                                    <div class="color-option" style="background-color: #a855f7;" data-color="#a855f7"></div>
+                                    <div class="color-option" style="background-color: #ec4899;" data-color="#ec4899"></div>
+                                    <div class="color-option" style="background-color: #ef4444;" data-color="#ef4444"></div>
+                                    <div class="color-option" style="background-color: #f59e0b;" data-color="#f59e0b"></div>
+                                    <div class="color-option" style="background-color: #10b981;" data-color="#10b981"></div>
+                                    <div class="color-option" style="background-color: #06b6d4;" data-color="#06b6d4"></div>
+                                    <div class="color-option" style="background-color: #3b82f6;" data-color="#3b82f6"></div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                <i data-lucide="plus"></i>
+                                Add Project
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Column 2: Projects List -->
+                    <div class="glass-card">
+                        <h2 class="form-title">
+                            <i data-lucide="folder-open" style="color: var(--primary);"></i>
+                            Active Projects
+                        </h2>
+                        <div class="projects-grid" id="projects-list-grid" style="grid-template-columns: 1fr; max-height: 480px; overflow-y: auto;">
+                            <!-- Dynamic projects -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Edit Entry Modal -->
+    <div class="modal-overlay" id="edit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Time Entry</h2>
+                <button class="action-btn" id="close-modal-btn">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="edit-time-form">
+                <input type="hidden" id="edit-entry-id">
+                
+                <div class="form-group">
+                    <label for="edit-entry-project">Project</label>
+                    <select id="edit-entry-project" class="form-control" required>
+                        <!-- Dynamic project options -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-entry-category">Category / Task</label>
+                    <select id="edit-entry-category" class="form-control" required>
+                        <option value="Development">Development</option>
+                        <option value="Meeting">Meeting</option>
+                        <option value="Design">Design</option>
+                        <option value="Research">Research</option>
+                        <option value="Testing">Testing</option>
+                        <option value="Admin / Support">Admin / Support</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 1rem;">
+                    <div>
+                        <label for="edit-entry-date">Date</label>
+                        <input type="date" id="edit-entry-date" class="form-control" required>
+                    </div>
+                    <div>
+                        <label for="edit-entry-hours">Hours (H.MM format supported)</label>
+                        <input type="number" id="edit-entry-hours" class="form-control" min="0.05" max="24" step="0.01" required>
+                        <div id="edit-entry-hours-preview" class="form-helper" style="font-size: 0.8rem; color: var(--primary); margin-top: 6px; font-weight: 600; min-height: 18px;"></div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-entry-desc">Description</label>
+                    <textarea id="edit-entry-desc" class="form-control" required></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary" id="cancel-edit-btn" style="flex: 1;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 2;">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
